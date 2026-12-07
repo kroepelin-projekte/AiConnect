@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+- Fixed: **`stream()` booked no tokens and checked no budget.** A streamed answer reports its usage
+  only in its last chunk; it is now recorded once the stream has been read to the end, per round
+  of a tool-calling loop, and the monthly, weekly and global limits are checked before the request
+  as in `chat()`. New: `tests/Manual/stream.php`, which shows whether the platform sends the usage
+  of a streamed answer and whether it was booked.
+- The methods of `AiConnectModelInterface` are documented.
+
 ## 3.0
 - **The AI platform is no longer built in.** Its address and API standard are read from the `.env`
   file, next to the keys, as `AICONNECT_PLATFORM_BASE_URL` and `AICONNECT_PLATFORM_API`

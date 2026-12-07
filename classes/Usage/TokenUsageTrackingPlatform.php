@@ -10,6 +10,13 @@ use Symfony\AI\Platform\PlatformInterface;
 use Symfony\AI\Platform\Result\DeferredResult;
 use Symfony\AI\Platform\Result\MultiPartResult;
 use Symfony\AI\Platform\Result\ResultInterface;
+use Symfony\AI\Platform\Result\Stream\AbstractStreamListener;
+use Symfony\AI\Platform\Result\Stream\CompleteEvent;
+use Symfony\AI\Platform\Result\Stream\Delta\ToolCallComplete;
+use Symfony\AI\Platform\Result\Stream\DeltaEvent;
+use Symfony\AI\Platform\Result\Stream\ErrorEvent;
+use Symfony\AI\Platform\Result\Stream\ListenerInterface;
+use Symfony\AI\Platform\Result\StreamResult;
 use Symfony\AI\Platform\Result\ToolCallResult;
 use Symfony\AI\Platform\TokenUsage\TokenUsageAggregation;
 use Symfony\AI\Platform\TokenUsage\TokenUsageInterface;
@@ -31,7 +38,8 @@ use Symfony\AI\Platform\TokenUsage\TokenUsageInterface;
  * pass through.
  *
  * Usage: call reset() before a logical request (Model::prompt()/chat()), then read the getters
- * below after $agent->call() returns to get the true totals across every round.
+ * below after $agent->call() returns to get the true totals across every round. A streamed
+ * round is recorded when its stream has been read to the end, not when the call returns.
  */
 final class TokenUsageTrackingPlatform implements PlatformInterface
 {
@@ -72,6 +80,13 @@ final class TokenUsageTrackingPlatform implements PlatformInterface
         });
 
         $deferred_result->onConvert(function (ResultInterface $result): ResultInterface {
+            if ($result instanceof StreamResult) {
+                // A stream carries its usage and its tool calls in its deltas, not yet here.
+                $result->addListener($this->streamRecorder());
+
+                return $result;
+            }
+
             $usage = $result->getMetadata()->get('token_usage');
             if ($usage instanceof TokenUsageInterface) {
                 $this->usages[] = $usage;
@@ -83,6 +98,55 @@ final class TokenUsageTrackingPlatform implements PlatformInterface
         });
 
         return $deferred_result;
+    }
+
+    /**
+     * A listener that records a streamed round's usage and tool calls as the stream goes by.
+     *
+     * The generic bridge asks for `stream_options.include_usage` and turns the usage chunk at the
+     * end of the stream into token_usage metadata; this listener runs after Symfony's own, so the
+     * metadata is there when the stream completes. A stream that fails is read too, in case the
+     * usage chunk had already arrived.
+     *
+     * An anonymous class on purpose: a named class extending AbstractStreamListener would be loaded
+     * by the ILIAS setup's artifact builder, which does not know this plugin's vendor directory.
+     */
+    private function streamRecorder(): ListenerInterface
+    {
+        $record_usage = function (StreamResult $stream): void {
+            $usage = $stream->getMetadata()->get('token_usage');
+            if ($usage instanceof TokenUsageInterface) {
+                $this->usages[] = $usage;
+            }
+        };
+        $count_tool_calls = function (int $count): void {
+            $this->tool_call_count += $count;
+        };
+
+        return new class ($record_usage, $count_tool_calls) extends AbstractStreamListener {
+            public function __construct(
+                private readonly \Closure $record_usage,
+                private readonly \Closure $count_tool_calls,
+            ) {}
+
+            public function onDelta(DeltaEvent $event): void
+            {
+                $delta = $event->getDelta();
+                if ($delta instanceof ToolCallComplete) {
+                    ($this->count_tool_calls)(count($delta->getToolCalls()));
+                }
+            }
+
+            public function onComplete(CompleteEvent $event): void
+            {
+                ($this->record_usage)($event->getResult());
+            }
+
+            public function onError(ErrorEvent $event): void
+            {
+                ($this->record_usage)($event->getResult());
+            }
+        };
     }
 
     public function getModelCatalog(): ModelCatalogInterface

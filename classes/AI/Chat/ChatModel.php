@@ -200,14 +200,7 @@ class ChatModel implements AiConnectModelInterface
         );
 
         /*-----check global monthly token budget-----*/
-        if ($this->settings->get('global_monthly_token_limit_active', '0')) {
-            if (!$this->token_usage_handler->isGlobalMonthlyTokenLimitReached(
-                date_create_immutable(),
-                (int) $this->settings->get('global_monthly_token_limit', '1000000000'),
-            )) {
-                throw new ilException('Monthly token limit reached. Please contact your system administrator.');
-            }
-        }
+        $this->assertGlobalTokenLimit();
 
         /*-----call model-----*/
         // callAgent() records the token usage in every case, a failure included, and translates
@@ -253,14 +246,7 @@ class ChatModel implements AiConnectModelInterface
         $this->assertUserBudget($messages, (int) ($options['max_tokens'] ?? $this->max_tokens));
 
         /*-----check global monthly token budget-----*/
-        if ($this->settings->get('global_monthly_token_limit_active', '0')) {
-            if (!$this->token_usage_handler->isGlobalMonthlyTokenLimitReached(
-                date_create_immutable(),
-                (int) $this->settings->get('global_monthly_token_limit', '1000000000'),
-            )) {
-                throw new ilException('Monthly token limit reached. Please contact your system administrator.');
-            }
-        }
+        $this->assertGlobalTokenLimit();
 
         /*-----call model-----*/
         return $this->callAgent($plugin_identity, $this->createMessageBag($messages), $options)
@@ -283,20 +269,11 @@ class ChatModel implements AiConnectModelInterface
      * ]
      *
      * @param list<array{role: 'system'|'user'|'assistant', content: string}> $messages
-     * @throws ExceptionInterface
+     * @throws BudgetExceededException|ilException|ExceptionInterface
      */
     public function stream(PluginIdentity $plugin_identity, array $messages, array $options = []): Generator
     {
         $this->ensureAgentIsBuilt();
-
-        $message_bag = $this->createMessageBag($messages);
-
-        header('Content-Type: application/x-ndjson; charset=utf-8');
-        header('Cache-Control: no-cache');
-        header('X-Accel-Buffering: no');
-
-        @ini_set('zlib.output_compression', '0');
-        @ini_set('output_buffering', 'off');
 
         $defaults = [
             'stream' => true,
@@ -307,8 +284,79 @@ class ChatModel implements AiConnectModelInterface
         ];
 
         $options = array_replace($defaults, $options ?? []);
+        // Streaming is what this method is for; a caller's 'stream' => false would bypass the
+        // usage accounting below, which reads the usage from the end of the stream.
+        $options['stream'] = true;
 
-        return $this->agent->call($message_bag, $this->toPlatformOptions($options))->getContent();
+        // The same two gates as chat(), checked here and not inside the generator, so that a
+        // refusal is thrown by this call and before a single header has been sent.
+        $this->assertUserBudget($messages, (int) ($options['max_tokens'] ?? $this->max_tokens));
+        $this->assertGlobalTokenLimit();
+
+        $message_bag = $this->createMessageBag($messages);
+
+        // A consumer that has already written output cannot have headers set any more, and ILIAS
+        // turns PHP's warning about it into an exception that would end the request.
+        if (!headers_sent()) {
+            header('Content-Type: application/x-ndjson; charset=utf-8');
+            header('Cache-Control: no-cache');
+            header('X-Accel-Buffering: no');
+        }
+
+        @ini_set('zlib.output_compression', '0');
+        @ini_set('output_buffering', 'off');
+
+        return $this->streamAndRecordUsage($plugin_identity, $message_bag, $options);
+    }
+
+    /**
+     * Pass the deltas through and book the usage once the stream has ended.
+     *
+     * A streamed answer reports its token usage in the last chunk, so nothing is known before the
+     * consumer has read the whole stream. The tracking platform collects it per round as each
+     * round's stream completes; the finally books it when the stream is exhausted, when it fails,
+     * and when the consumer abandons the generator. A round that was abandoned before its last
+     * chunk arrived has no usage to book - the provider never sent it.
+     *
+     * @throws ExceptionInterface
+     */
+    private function streamAndRecordUsage(
+        PluginIdentity $plugin_identity,
+        MessageBag $message_bag,
+        array $options,
+    ): Generator {
+        $this->tracking_platform->reset();
+        $execution = $this->agent->call($message_bag, $this->toPlatformOptions($options));
+
+        try {
+            yield from $execution->getContent();
+        } finally {
+            $finish_reason = $execution->getMetadata()->get('finish_reason');
+            $this->persistTokenUsage(
+                $plugin_identity,
+                null,
+                $finish_reason instanceof FinishReason ? $finish_reason->getRaw() : '',
+            );
+        }
+    }
+
+    /**
+     * The installation-wide monthly ceiling, when an administrator has switched it on.
+     *
+     * @throws ilException
+     */
+    private function assertGlobalTokenLimit(): void
+    {
+        if (!$this->settings->get('global_monthly_token_limit_active', '0')) {
+            return;
+        }
+
+        if (!$this->token_usage_handler->isGlobalMonthlyTokenLimitReached(
+            date_create_immutable(),
+            (int) $this->settings->get('global_monthly_token_limit', '1000000000'),
+        )) {
+            throw new ilException('Monthly token limit reached. Please contact your system administrator.');
+        }
     }
 
     /**
