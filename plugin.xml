@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Which ILIAS components this plugin listens to.
+
+    ilAppEventHandler reads this from a build artifact, not from this file: after changing it the
+    ILIAS setup has to rebuild the artifacts (`php cli/setup.php update` in the ILIAS root, or
+    "build-artifacts"), otherwise nothing here takes effect. Reactivating the plugin is not enough.
+
+    ILIASObject and Tree describe an object's shell - created, renamed, moved, trashed, restored,
+    deleted. Forum is the only content component in ILIAS 11 that raises events at all, and a post
+    is content this plugin indexes; COPage, Wiki, LearningModule, File, Blog and ContentPage raise
+    none, which is why the events are a latency improvement and never the authority. See
+    AiConnect\DataHarvester\RepositoryEventInterpreter.
+-->
+<plugin id="kpg_aiconnect">
+    <events>
+        <event type="listen" id="components/ILIAS/ILIASObject" />
+        <event type="listen" id="components/ILIAS/Tree" />
+        <event type="listen" id="components/ILIAS/Forum" />
+    </events>
+</plugin>

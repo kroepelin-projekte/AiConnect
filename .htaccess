@@ -1,0 +1,4 @@
+# Documentation, dependency manifests and the event declaration are not web content.
+<FilesMatch "\.(md|xml|lock|json|dist)$">
+    Require all denied
+</FilesMatch>

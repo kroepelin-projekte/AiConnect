@@ -1,0 +1,14 @@
+.idea
+.vscode
+.env
+vendor
+.phpunit.cache
+.phpunit.result.cache
+
+# Internal development notes, kept locally but not published
+CLAUDE.md
+AGENTS.md
+docs/IMPLEMENTATION.md
+docs/TESTING.md
+docs/TESTLISTE.md
+docs/PLAN-*.md

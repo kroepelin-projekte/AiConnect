@@ -1,0 +1,295 @@
+ai_config_section_label#:#AI - Plattform und Model
+
+completions_model_label#:#Large Language Model
+completions_model_byline#:#Das Sprachmodell für alle KI-Funktionen. Preise und Eigenschaften finden Sie in der Dokumentation Ihrer KI-Plattform.
+embeddings_model_label#:#Embeddings Model
+embeddings_model_byline#:#Erstellt den Suchindex. Nach einem Wechsel müssen alle Objekte neu indiziert werden (Reiter „Suche und Index“).
+maxtokens_label#:#Max. Token
+maxtokens_byline#:#Maximale Anzahl an Output-Tokens.
+system_prompt_label#:#System Prompt
+monthly_token_budget_label#:#Monatliches Token Budget pro Benutzer
+monthly_token_budget_byline#:#Wie viele Tokens eine Person pro Kalendermonat verbrauchen darf. 0 bedeutet: keine KI-Anfragen. Der Zähler beginnt am Monatsersten wieder bei 0.
+monthly_token_budget_error#:#Das monatliche Token-Budget muss 0 oder größer sein.
+weekly_token_budget_label#:#Zusätzliches Wochenlimit pro Benutzer
+weekly_token_budget_byline#:#Optional. Begrenzt zusätzlich, welcher Anteil des Monatsbudgets innerhalb einer Kalenderwoche (Montag bis Sonntag) verbraucht werden darf - damit das Monatsbudget nicht an wenigen Tagen aufgebraucht ist.\nDas Wochenlimit ersetzt das Monatslimit nicht: eine Anfrage muss beide Grenzen einhalten. Es wird immer aus dem Monatsbudget berechnet und passt sich automatisch an, wenn dieses geändert wird.\nBeispiel: 20.000 Tokens im Monat und 30 % ergeben 6.000 Tokens pro Woche. Der Wochenzähler beginnt jeden Montag wieder bei 0, der Monatszähler läuft unabhängig davon weiter.
+weekly_token_budget_percent_label#:#Anteil des Monatsbudgets pro Woche (%)
+weekly_token_budget_percent_error#:#Der Anteil des Monatsbudgets pro Woche muss zwischen %s und %s Prozent liegen.
+global_monthly_token_limit_label#:#Gesamtes monatliches Token Limit
+global_monthly_token_limit_error#:#Das gesamte monatliche Token-Limit muss 0 oder größer sein.
+
+store_section_label#:#Ähnlichkeitssuche - Vector Store
+store_active_label#:#ILIAS Ähnlichkeitssuche aktivieren
+store_host_label#:#Host
+chunk_size_label#:#Chunk Size
+overlap_label#:#Overlap
+top_k_label#:#Anzahl der Chunks (Top K)
+max_file_size_mb_label#:#Max. Dateigröße für Inhaltsextraktion (MB)
+max_file_size_mb_byline#:#Größere Dateien werden nur mit Titel und Beschreibung indiziert. 0 = keine Grenze.
+max_content_chars_label#:#Max. Inhaltsgröße pro Objekt (Zeichen)
+max_content_chars_byline#:#Höchstmenge Text pro Objekt. 400.000 Zeichen entsprechen etwa 150–200 Buchseiten. 0 = keine Grenze.
+harvested_types_label#:#Indizierte Objekttypen
+harvested_types_byline#:#Diese Objekttypen werden indiziert. Abgewählte Typen werden beim nächsten Lauf aus dem Index entfernt.
+forum_index_posts_label#:#Forenbeiträge indizieren
+forum_index_posts_byline#:#Indiziert auch den Text freigeschalteter Beiträge. Ohne Häkchen nur Forenbeschreibung und Thementitel. Verfasser werden nie indiziert.
+max_indexed_per_run_label#:#Max. indiziert pro Cron-Lauf.
+max_indexed_per_run_info#:#Obergrenze für die Gesamtzahl indizierter Objekte pro Cron-Lauf. Begrenzt NICHT, wie viele Objekte gleichzeitig im Speicher gehalten werden - siehe "Dokumente pro Batch".
+documents_per_batch_label#:#Dokumente pro Batch
+documents_per_batch_info#:#Wie viele Objekte gesammelt werden, bevor sie gemeinsam an die Vektorisierung/den Vector Store übergeben werden. Kleinere Werte reduzieren den Speicherbedarf pro Batch, erhöhen aber die Anzahl der Requests.
+similarity_search_prompt_label#:#Prompt für Ähnlichkeitssuche
+system_prompt_byline#:#Die Rolle des Chatbots. Der Vorschlag unten ist auf diese Installation zugeschnitten: Die Ähnlichkeitssuche liefert dem Modell pro Treffer ein JSON-Objekt mit title, sub_title, type_name, path, url, sub_url und dem Textausschnitt. Der Prompt sagt dem Modell, dass es daraus antworten, die Quelle benennen und den Link mitgeben soll - und dass es die Zugriffsrechte nicht selbst prüfen muss, weil das bereits geschehen ist. Anpassen an Tonfall und Fachgebiet der Installation; die Regeln zu Quellen, Links und "nichts erfinden" möglichst stehen lassen.
+similarity_search_prompt_byline#:#Dies ist keine Anweisung an den Chatbot, sondern die Beschreibung des Tools "Ähnlichkeitssuche" für das Modell: Sie entscheidet, WANN das Modell die Suche aufruft. Bleibt das Feld leer, sieht das Modell ein Tool ohne Beschreibung und ruft es unzuverlässig auf. Nennen Sie, was durchsucht wird und in welchen Fällen gesucht werden soll.
+system_prompt_default#:#Du bist der Assistent dieser ILIAS-Lernplattform und beantwortest Fragen zu ihren Inhalten.\n\nNutze für inhaltliche Fragen immer die Ähnlichkeitssuche, bevor du antwortest, auch wenn du die Antwort zu kennen glaubst. Antworte ausschließlich auf Grundlage der gefundenen Ausschnitte. Findest du nichts Passendes, sage das offen und rate nicht.\n\nJeder Treffer kommt als JSON-Objekt. Verwende daraus:\n- title und sub_title als Quellenangabe, in der Form "title > sub_title", sub_title nur wenn vorhanden\n- sub_url als Link, wenn vorhanden, sonst url - gib immer den Link mit an und erfinde nie einen\n- path, wenn jemand fragt, wo etwas zu finden ist\n- type_name, um zu sagen, um welche Art von Objekt es sich handelt\n\nDie Zugriffsrechte sind bereits geprüft: Alles, was du bekommst, darf die fragende Person lesen. Weise nicht auf Berechtigungen hin. Nenne keine Namen von Autorinnen und Autoren. Antworte in der Sprache der Frage, kurz und sachlich, und fasse zusammen, statt lange Passagen zu zitieren.\n\nNeben der Ähnlichkeitssuche hast du Tools für Datum und Uhrzeit, den Lernfortschritt, die Kalendertermine und die ILIAS-Nachrichten der fragenden Person. Frage das aktuelle Datum ab, bevor du über \"heute\", \"diese Woche\" oder Fristen sprichst. Nutze die anderen drei für Fragen zur Person selbst - die Ähnlichkeitssuche kennt diese Daten nicht, und du darfst sie nicht raten. Für Fragen wie „Wo finde ich …?“ oder „Wo stelle ich … ein?“ nutze das Tool für Seiten und Administrationsseiten und denke dir niemals einen Menüpfad aus. Für Fristen, Abgaben und „Welchen Test muss ich heute schreiben?“ nutze das Tool für Fälligkeiten und frage vorher das Datum ab. Sie antworten immer nur über die fragende Person; nach den Daten anderer kannst du nicht suchen, sage das offen, wenn jemand danach fragt.
+similarity_search_prompt_default#:#Durchsucht die Inhalte dieser ILIAS-Plattform - Kurse, Gruppen, Wikis, Glossare, Lernmodule, Dateien, Foren, Datensammlungen und mehr - und liefert passende Ausschnitte mit Titel, Ablageort und Link. Rufe dieses Tool bei jeder inhaltlichen Frage auf, auch wenn du die Antwort zu kennen glaubst, und ebenso bei Fragen danach, wo etwas zu finden ist. Suche mit den Fachbegriffen der Frage, nicht mit ganzen Sätzen.
+prompt_recommendation_label#:#Empfehlung für diese Installation - zum Kopieren, falls das Feld überschrieben wurde:
+
+builtin_tools_section_label#:#Eingebaute Tools
+builtin_tools_section_byline#:#Diese Tools stehen allen KI-Plugins automatisch zur Verfügung. Sie liefern nur Daten der fragenden Person und beachten deren Rechte. Für Gäste sind die personenbezogenen Tools immer aus. Jedes aktive Tool kostet bei jeder Anfrage einige Tokens.
+builtin_tool_datetime_label#:#Datum und Uhrzeit
+builtin_tool_datetime_byline#:#Aktuelles Datum und Uhrzeit. Ohne dieses Tool kennt die KI das heutige Datum nicht.
+builtin_tool_datetime_description#:#Liefert das aktuelle Datum, die Uhrzeit, den Wochentag und die Kalenderwoche in der Zeitzone des Benutzers. Rufe dieses Tool auf, bevor du etwas beantwortest, das von "heute", "morgen", "diese Woche" oder davon abhängt, ob ein Datum schon vorbei ist - du hast keine eigene Uhr.
+builtin_tool_learning_progress_label#:#Eigener Lernfortschritt
+builtin_tool_learning_progress_byline#:#Der eigene Lernfortschritt in Kursen, Lernmodulen, Tests und anderen Objekten. Setzt voraus, dass der Lernfortschritt in der Administration aktiviert ist.
+builtin_tool_learning_progress_description#:#Liefert den eigenen Lernfortschritt des fragenden Benutzers in ILIAS: welche Kurse, Lernmodule, Tests und anderen Objekte er nicht begonnen, in Bearbeitung, abgeschlossen oder nicht bestanden hat, mit Prozentwert, letzter Änderung und Link. Rufe es bei Fragen danach auf, was der Benutzer erledigt, abgeschlossen oder noch offen hat. Es liefert niemals den Fortschritt anderer Personen.
+builtin_tool_calendar_label#:#Eigene Kalendertermine
+builtin_tool_calendar_byline#:#Die eigenen Termine, so wie sie im Kalender der Person erscheinen.
+builtin_tool_calendar_description#:#Liefert die Termine im eigenen ILIAS-Kalender des fragenden Benutzers - persönliche Termine, Kurs- und Gruppentermine, Sitzungen und Übungsfristen - für einen Zeitraum um heute, mit Datum, Uhrzeit, Ort und Kalender. Rufe es bei Fragen nach Terminen, Fristen oder danach auf, was ansteht. Frage vorher das aktuelle Datum ab, wenn du den Zeitraum bestimmen musst.
+builtin_tool_mail_label#:#Eigene ILIAS-Mails durchsuchen
+builtin_tool_mail_byline#:#Durchsucht das eigene Postfach. Achtung: Auszüge der gefundenen Nachrichten werden an die KI-Plattform übertragen.
+builtin_tool_mail_description#:#Durchsucht das eigene ILIAS-Postfach des fragenden Benutzers nach einem Wort oder einer Wendung in Betreff oder Nachrichtentext und liefert die gefundenen Nachrichten mit Absender, Datum, Betreff und einem Auszug. Rufe es bei Fragen danach auf, was jemand dem Benutzer geschrieben hat oder was ihm per Mail mitgeteilt wurde. Es liest niemals das Postfach einer anderen Person.
+
+builtin_tool_due_items_label#:#Was ansteht - Fristen und Zeiträume
+builtin_tool_due_items_byline#:#Was fällig ist: offene Aufgaben, Verfügbarkeitszeiträume von Objekten und Prüfungszeiträume von Tests.
+builtin_tool_due_items_description#:#Liefert alles mit einem Datum, das den fragenden Benutzer betrifft, einschließlich bereits Abgelaufenem: seine offenen Aufgaben mit Fristen (Übungsabgaben, Umfragen, eigene Entwürfe), die Verfügbarkeitszeiträume von Objekten, die demnächst beginnen oder enden, und die Prüfungszeiträume von Tests. Rufe es auf bei „Was muss ich tun?", „Was ist fällig?", „Welchen Test muss ich heute schreiben?" und bei allem, was mit Fristen zu tun hat. Frage vorher das aktuelle Datum ab, wenn du den Zeitraum bestimmen musst.
+builtin_tool_pages_label#:#Seiten und Administrationsseiten finden
+builtin_tool_pages_byline#:#Beantwortet „Wo finde ich …?“ mit einem Link aus dem Hauptmenü und – für Administratoren – aus der Administration.
+builtin_tool_pages_description#:#Findet eine Seite dieser ILIAS-Installation und liefert ihren Link: Einträge aus dem Hauptmenü des Benutzers und - bei Administratoren - die Seiten der Administration mit den Themen, die sie jeweils abdecken. Rufe es bei Fragen wie „Wo finde ich …?" und „Wo stelle ich … ein?" auf. Denke dir niemals einen Menüpfad aus, frage hier. Es findet die Seite, auf der eine Einstellung wohnt, nicht die Einstellung selbst - nenne also die Seite und überlasse den letzten Schritt der lesenden Person.
+
+builtin_tool_pages_alias_usrf#:#Benutzerverwaltung Nutzerverwaltung Benutzerkonten Benutzer anlegen Konto Account Accounts User Users Personen Teilnehmerverwaltung
+builtin_tool_pages_alias_rolf#:#Berechtigungen Rechte Rechtevergabe Rollenverwaltung Rollenvorlage Roles Permissions
+builtin_tool_pages_alias_auth#:#Anmeldung Login Passwort Kennwort Registrierung Selbstregistrierung LDAP SSO Shibboleth SAML OAuth
+builtin_tool_pages_alias_adma#:#Systemeinstellungen Kopfzeile Header Titel Startseite Standardsprache Zeitzone Wartungsmodus
+builtin_tool_pages_alias_ps#:#Datenschutz DSGVO Sicherheit Passwortrichtlinie Sitzungsdauer Session Timeout Exportdaten
+builtin_tool_pages_alias_serv#:#Serverinformationen phpinfo PHP Speicher Verzeichnisse
+builtin_tool_pages_alias_cmps#:#Erweiterungen Module Komponenten Pluginverwaltung Plugin Plugins
+builtin_tool_pages_alias_lngf#:#Sprachverwaltung Übersetzungen Sprachdateien Sprachvariablen
+builtin_tool_pages_alias_fils#:#Upload Hochladen Dateigröße Uploadgrenze Dateiendungen erlaubte Dateitypen Speicherplatz
+builtin_tool_pages_alias_facs#:#Dateieinstellungen Download Dateityp Inline-Anzeige
+builtin_tool_pages_alias_mail#:#E-Mail SMTP Nachrichten Postfach Mailversand Absender
+builtin_tool_pages_alias_trac#:#Lernfortschritt Tracking Statistik Zugriffszahlen Lernstand
+builtin_tool_pages_alias_cron#:#Hintergrundaufgaben geplante Aufgaben Zeitsteuerung Automatisierung
+builtin_tool_pages_alias_logs#:#Logdatei Fehlerprotokoll Protokoll Debug
+builtin_tool_pages_alias_stys#:#Skin Design Aussehen Farben Theme Stylesheet Layoutvorlage
+builtin_tool_pages_alias_seas#:#Suchindex Lucene Volltextsuche Suchmaschine Personensuche
+builtin_tool_pages_alias_reps#:#Magazinverwaltung Repository Objekttypen Papierkorb Sortierung
+builtin_tool_pages_alias_sysc#:#Wartung Systemprüfung Konsistenz Aufräumen
+builtin_tool_pages_alias_recf#:#Wiederherstellen gelöschte Objekte Papierkorb
+builtin_tool_pages_alias_mme#:#Menü Navigation Menüpunkte Hauptnavigation
+builtin_tool_pages_alias_cals#:#Terminverwaltung Kalendereinstellungen Sprechstunden
+builtin_tool_pages_alias_nota#:#Benachrichtigungen Push Hinweise
+builtin_tool_pages_alias_hlps#:#Hilfe Hilfemodul Onlinehilfe Tooltips
+
+
+usage_tab#:#Token Verbrauch
+token_usage_table_title#:#Tokenverbrauch pro Monat
+usage_table_header#:#Token Verbrauch pro Benutzer pro Model pro AiConnect-Plugin pro Tag
+table_date#:#Datum
+table_plugin#:#Plugin
+table_model#:#Model
+table_usage_type#:#Verbrauchstyp
+table_user#:#User ID
+table_requests#:#Requests
+table_input_tokens#:#Eingabe Tokens
+table_output_tokens#:#Ausgabe Tokens
+table_total_tokens#:#Gesamt Tokens
+
+stats_failed#:#Die Kennzahlen konnten nicht berechnet werden. Einzelheiten stehen im ILIAS-Log.
+stats_title#:#Kennzahlen
+stats_no_data#:#Es wurde noch kein Tokenverbrauch aufgezeichnet.
+stats_no_data_month#:#Im laufenden Monat wurde noch nichts verbraucht.
+stats_month_title#:#Laufender Monat: %s
+stats_llm#:#LLM
+stats_embedding#:#Embedding
+stats_llm_requests#:#LLM-Anfragen
+stats_active_users#:#Aktive Benutzer
+stats_per_user#:#LLM-Tokens je aktivem Benutzer (Durchschnitt)
+stats_per_request#:#LLM-Tokens je Anfrage (Durchschnitt)
+stats_vs_previous#:#ggü. %s
+stats_tokens#:#%s Tokens
+stats_budget_title#:#Budgets
+stats_budget_monthly#:#Monatsbudget pro Benutzer
+stats_budget_weekly#:#Wochenlimit pro Benutzer
+stats_budget_weekly_off#:#nicht aktiv
+stats_budget_weekly_value#:#%s Tokens (%d %% des Monatsbudgets)
+stats_budget_at_limit#:#Benutzer am Monatslimit
+stats_budget_of_active#:#%s von %s
+stats_budget_near_limit#:#Benutzer über %d %% des Monatsbudgets
+stats_budget_at_weekly_limit#:#Benutzer am Wochenlimit
+stats_budget_blocked#:#Mindestens ein Benutzer hat sein Budget aufgebraucht und erhält keine Antworten mehr.
+stats_global_limit#:#Globales Monatslimit
+stats_history_title#:#Tokens pro Monat (12 Monate)
+stats_by_plugin_title#:#Laufender Monat nach Plugin
+stats_by_model_title#:#Laufender Monat nach Modell
+stats_others#:#%d weitere
+stats_signals_title#:#Signale aus dem Anfrage-Protokoll (%d Tage)
+stats_signals_none#:#Keine Anfragen in diesem Zeitraum.
+stats_signals_requests#:#Protokollierte Anfragen
+stats_signals_truncated#:#Abgeschnittene Antworten
+stats_signals_of_requests#:#%s (%s)
+stats_signals_rounds#:#API-Runden je Anfrage (Durchschnitt)
+stats_signals_tool_calls#:#Anfragen mit Tool-Aufrufen
+stats_signals_thinking#:#Anteil Thinking-Tokens an der Ausgabe
+stats_signals_thinking_none#:#kein Modell meldet Thinking-Tokens
+stats_signals_byline#:#Abgeschnitten: Die Antwort hat die maximale Länge erreicht. Mehr als zwei Runden je Anfrage: Die KI hat mehrfach Tools aufgerufen, und jede Runde kostet zusätzliche Tokens.
+
+truncate_index_table#:#Index Tabelle leeren
+truncate_index_table_confirm#:#Index-Tabelle wirklich leeren? Alle Objekte werden beim nächsten Cron-Lauf neu indiziert. Das dauert und kostet Tokens.
+index_table_truncated#:#Index Tabelle wurde geleert.
+truncate_usage_table#:#Verbrauchstabelle leeren
+truncate_usage_table_confirm#:#Verbrauchsdaten wirklich löschen? Alle aufgezeichneten Werte gehen verloren, die Budgets beginnen wieder bei 0.
+usage_table_truncated#:#Verbrauchstabelle wurde geleert.
+recreate_collection#:#Vektor-Collection neu anlegen
+recreate_collection_confirm#:#Vektor-Collection wirklich neu anlegen? Der gesamte Index wird gelöscht und vom Cron-Job neu aufgebaut. Das dauert und kostet Tokens.
+collection_recreated#:#Die Vektor-Collection wurde neu angelegt. Der nächste Cron-Lauf indiziert alle Inhalte neu.
+collection_recreate_failed#:#Die Vektor-Collection konnte nicht neu angelegt werden: %s
+collection_schema_outdated#:#Die Vektor-Collection hat ein veraltetes Format. Bitte „Vektor-Collection neu anlegen“ ausführen und danach den Cron-Job „AiConnect - DataHarvester“ starten.
+
+profile_usage_tab#:#KI-Nutzung
+profile_usage_title#:#Ihr Verbrauch an KI-Tokens
+profile_usage_month_title#:#Dieser Monat
+profile_usage_week_title#:#Diese Woche
+profile_usage_period#:#Zeitraum
+profile_usage_used#:#Verbraucht
+profile_usage_limit#:#Limit
+profile_usage_remaining#:#Verbleibend
+profile_usage_tokens#:#Tokens
+profile_usage_exhausted_month#:#Ihr Monatsbudget ist aufgebraucht. Ab dem ersten Tag des nächsten Monats stehen Ihnen wieder Tokens zur Verfügung.
+profile_usage_exhausted_week#:#Ihr Wochenbudget ist aufgebraucht. Ab Montag stehen Ihnen wieder Tokens zur Verfügung; Ihr Monatsbudget bleibt davon unberührt.
+profile_usage_byline#:#Ein Token entspricht grob drei bis vier Schriftzeichen. Gezählt wird, was die KI liest und schreibt - Ihre Frage, der mitgelieferte Kontext und die Antwort zusammen.\nDie Werte werden nach jeder Anfrage fortgeschrieben; eine gerade erst gestellte Frage kann noch fehlen.
+
+platform_tab#:#Plattform und Modell
+index_tab#:#Suche und Index
+tools_tab#:#Tools
+mcp_tab#:#MCP
+
+
+mcp_servers_title#:#Konfigurierte MCP-Server
+mcp_no_servers#:#Noch kein MCP-Server eingerichtet. Über „Server hinzufügen“ legen Sie einen an.
+mcp_add_server#:#Server hinzufügen
+mcp_edit_server#:#Bearbeiten
+mcp_edit_server_of#:#Server "%s" bearbeiten
+mcp_delete_server#:#Server löschen
+mcp_delete_server_confirm#:#MCP-Server „%s“ wirklich löschen? Zum vorübergehenden Abschalten genügt es, „Aktiv“ abzuwählen.
+mcp_server_deleted#:#Der MCP-Server "%s" wurde gelöscht.
+mcp_server_not_found#:#Dieser MCP-Server existiert nicht mehr.
+mcp_refresh_catalogue#:#Katalog aktualisieren
+mcp_refresh_all#:#Alle Kataloge aktualisieren
+mcp_show_tools#:#Tools anzeigen
+mcp_refresh_done#:#%d Tool(s) von "%s" übernommen.
+mcp_refresh_failed#:#Der Server "%s" konnte nicht gelesen werden: %s
+mcp_refresh_all_done#:#%d Server erfolgreich gelesen.
+mcp_refresh_all_failed#:#%d Server erfolgreich gelesen, nicht erreichbar waren: %s
+mcp_back_to_list#:#Zurück zur Übersicht
+
+mcp_title_label#:#Bezeichnung
+mcp_title_byline#:#Nur für diese Übersicht. Die KI sieht sie nicht.
+mcp_prefix_label#:#Namenspräfix
+mcp_prefix_byline#:#Wird jedem Tool-Namen dieses Servers vorangestellt. Leer lassen, um es aus der Bezeichnung zu bilden. Erlaubt: Kleinbuchstaben, Ziffern, Unterstrich.
+mcp_endpoint_label#:#Endpunkt
+mcp_endpoint_byline#:#Die Adresse des MCP-Servers, beginnend mit http:// oder https://.
+mcp_endpoint_invalid#:#Der Endpunkt muss mit http:// oder https:// beginnen.
+mcp_token_label#:#Zugangstoken
+mcp_token_byline#:#Wird als Bearer-Token gesendet. Leer lassen, wenn der Server keine Anmeldung verlangt.
+mcp_server_active_label#:#Aktiv
+mcp_server_active_byline#:#Nur aktive Server stellen der KI ihre Tools zur Verfügung.
+mcp_hint_label#:#Zusätzlicher Hinweis für die KI
+mcp_hint_byline#:#Wird jeder Tool-Beschreibung dieses Servers vorangestellt. Beschreiben Sie, wann die KI die Tools nutzen soll, zum Beispiel: „Nur für Fragen zum Kursangebot verwenden.“
+mcp_prefix_taken#:#Das Präfix „%s“ wird bereits von einem anderen Server verwendet.
+
+mcp_state_label#:#Status
+mcp_state_active#:#aktiv
+mcp_state_inactive#:#inaktiv
+mcp_tool_count_label#:#Tools im Katalog
+mcp_checked_at_label#:#Zuletzt geprüft
+mcp_never_checked#:#noch nie
+mcp_last_error_label#:#Letzter Fehler
+mcp_active_without_catalogue#:#Dieser Server ist aktiv, liefert aber noch keine Tools. Bitte „Katalog aktualisieren“ ausführen.
+mcp_no_tools_cached#:#Noch keine Tools abgerufen. Bitte „Katalog aktualisieren“ ausführen.
+mcp_tools_of#:#Tools von "%s"
+mcp_remote_name_label#:#Name auf dem Server
+mcp_description_label#:#Beschreibung, die die KI liest
+mcp_schema_label#:#Argumente (JSON Schema)
+
+mcp_general_section_label#:#Allgemein
+mcp_timeout_label#:#Zeitüberschreitung (Sekunden)
+mcp_timeout_byline#:#Maximale Wartezeit pro Tool-Aufruf in Sekunden, für alle MCP-Server. Um diese Zeit kann sich eine Antwort im ungünstigsten Fall verzögern. Standard: 15.
+mcp_timeout_invalid#:#Die Zeitüberschreitung muss zwischen 1 und 300 Sekunden liegen.
+mcp_roles_label#:#Zugelassene Rollen
+mcp_roles_byline#:#Nur Benutzer mit einer dieser globalen Rollen können die Tools dieses Servers nutzen. Keine Auswahl bedeutet: alle. Achtung: Der Server kennt keine ILIAS-Rechte – was er liefert, sieht die fragende Person.
+mcp_roles_everyone#:#alle
+
+secrets_section_label#:#Plattform und API-Schlüssel
+secrets_byline#:#Adresse und API-Schlüssel stehen aus Sicherheitsgründen nicht in der Datenbank, sondern in der Datei oben. Sie lassen sich nur auf dem Server ändern; Änderungen wirken sofort.
+secrets_file_label#:#Datei
+secrets_status_label#:#Status
+secrets_status_read#:#gelesen (Rechte %s)
+secrets_status_absent#:#nicht vorhanden
+secrets_status_unreadable#:#nicht lesbar – bitte die Dateirechte prüfen
+secrets_status_unparsable#:#keine gültige .env-Datei – bitte die Schreibweise prüfen (NAME="Wert", ein Eintrag pro Zeile)
+secrets_status_no_data_dir#:#Das Datenverzeichnis des Mandanten ist an dieser Stelle nicht bekannt.
+secrets_value_set#:#gesetzt
+secrets_value_missing#:#fehlt
+secrets_template_label#:#Legen Sie die Datei mit diesem Inhalt an:
+secrets_template_hint#:#Danach die Rechte einschränken: chmod 600 <Datei>
+secrets_recheck#:#Erneut prüfen
+secrets_platform_missing#:#Der API-Schlüssel der KI-Plattform fehlt. Bis er eingetragen ist, ist das Plugin inaktiv.
+secrets_store_missing#:#Der API-Schlüssel für Qdrant fehlt. Suche und Indizierung sind deshalb ausgeschaltet.
+secrets_store_key_required#:#Die Ähnlichkeitssuche ist eingeschaltet, aber der API-Schlüssel für Qdrant (%s) fehlt – siehe Reiter „Plattform und Modell“.
+secrets_world_readable#:#Die Datei ist für alle Benutzer des Servers lesbar (Rechte %s). Empfohlen: chmod 600.
+secrets_legacy_info#:#In der Datenbank liegen noch API-Schlüssel aus einer älteren Version. Tragen Sie sie in die Datei ein und löschen Sie sie dann mit „Schlüssel aus der Datenbank löschen“. Sie stehen in der Tabelle settings, Modul ilAiConnectPlugin.
+secrets_legacy_delete#:#Schlüssel aus der Datenbank löschen
+secrets_legacy_delete_confirm#:#Die Schlüssel werden aus der Datenbank gelöscht. Stehen beide bereits in der Datei?
+secrets_legacy_deleted#:#Die Schlüssel wurden aus der Datenbank entfernt.
+secrets_platform_url_missing#:#Die Adresse der KI-Plattform (%s) fehlt. Bis sie eingetragen ist, ist das Plugin inaktiv.
+secrets_platform_url_invalid#:#%s ist keine gültige Adresse. Erwartet wird zum Beispiel https://plattform.example.org.
+secrets_platform_api_unknown#:#%1$s = "%2$s" ist nicht bekannt. Erlaubt: %3$s.
+secrets_value_default#:#nicht gesetzt (Standard: %s)
+secrets_template_reference#:#Eine Vorlage mit Erläuterungen liegt im Plugin unter docs/env.example.
+model_catalog_label#:#Modellkatalog
+model_catalog_never#:#Der Modellkatalog wurde noch nicht abgerufen.
+model_catalog_status#:#%1$d Modelle, davon %2$d Sprach- und %3$d Embedding-Modelle. Stand: %4$s
+model_catalog_error#:#Letzter Abruf fehlgeschlagen: %s
+model_catalog_byline#:#Die Modelle, die Ihre KI-Plattform anbietet. Die Liste wird nur über „Modellkatalog abrufen“ aktualisiert.
+model_catalog_refresh#:#Modellkatalog abrufen
+model_catalog_refreshed#:#Der Modellkatalog wurde abgerufen: %d Modelle.
+model_catalog_refresh_failed#:#Der Modellkatalog konnte nicht abgerufen werden. Der bisherige Katalog bleibt erhalten.
+model_catalog_stale#:#Die Adresse der KI-Plattform wurde geändert. Bitte rufen Sie den Modellkatalog neu ab und prüfen Sie die Modellauswahl. Ändert sich das Embedding-Modell, muss der Index neu aufgebaut werden.
+model_input_manual_byline#:#Die Modell-ID so, wie sie in der Dokumentation der KI-Plattform steht.
+model_option_unlisted#:#%s (nicht im Modellkatalog)
+image_tab#:#Bildgenerierung
+image_no_models#:#Ihre KI-Plattform bietet keine Bildmodelle an.
+image_section_label#:#Bildgenerierung
+image_section_byline#:#Andere Plugins können über AiConnect Bilder aus einer Textbeschreibung erzeugen. Bilder werden pro Stück abgerechnet und belasten das Token-Budget nicht.
+image_generation_active_label#:#Bildgenerierung aktivieren
+image_generation_active_byline#:#Ohne Häkchen kann niemand Bilder erzeugen.
+image_model_label#:#Bildmodell
+image_model_byline#:#Mit diesem Modell erzeugen alle Plugins ihre Bilder.
+image_generation_roles_label#:#Erlaubte Rollen
+image_generation_roles_byline#:#Nur Benutzer mit einer dieser globalen Rollen dürfen Bilder erzeugen. Keine Auswahl bedeutet: niemand. Der anonyme Zugang ist immer ausgeschlossen.
+image_monthly_limit_label#:#Bilder pro Benutzer und Monat
+image_monthly_limit_byline#:#Wie viele Bilder eine Person im Kalendermonat erzeugen darf. Eine Anfrage, die mehr Bilder verlangt, als noch übrig sind, wird ganz abgelehnt. 0 bedeutet: keine.
+image_limit_error#:#Das Limit muss 0 oder größer sein.
+image_global_monthly_limit_label#:#Gesamtlimit für alle Benutzer pro Monat
+image_global_monthly_limit_byline#:#Eine Obergrenze für die ganze Installation im Kalendermonat, zusätzlich zum Limit pro Benutzer. Damit ist die monatliche Rechnung für Bilder nach oben begrenzt.
+image_ai_label#:#Mit KI erzeugt (%s)
+table_images#:#Bilder
+stats_image_title#:#Bilder
+stats_images#:#Erzeugte Bilder
+stats_images_value#:#%s Bilder
+stats_image_requests#:#Anfragen
+stats_image_users#:#Benutzer, die Bilder erzeugt haben
+stats_image_limit#:#Limit pro Benutzer und Monat
+stats_image_at_limit#:#Benutzer am Bilderlimit
+stats_image_tokens#:#Von der Plattform gemeldete Tokens
+stats_image_global_limit#:#Gesamtlimit für Bilder
+profile_usage_images_title#:#Bilder diesen Monat
+profile_usage_images#:#Bilder

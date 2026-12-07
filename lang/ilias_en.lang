@@ -1,0 +1,295 @@
+ai_config_section_label#:#AI - Plattform and Model
+
+completions_model_label#:#Large Language Model
+completions_model_byline#:#The language model for all AI features. Prices and properties are in your AI platform's documentation.
+embeddings_model_label#:#Embeddings Model
+embeddings_model_byline#:#Builds the search index. After a change, every object has to be re-indexed ("Search and index" tab).
+maxtokens_label#:#Max tokens
+maxtokens_byline#:#Maximum amount of output tokens
+system_prompt_label#:#System Prompt
+monthly_token_budget_label#:#Monthly Token Budget per User
+monthly_token_budget_byline#:#How many tokens one person may spend per calendar month. 0 means no AI requests at all. The counter starts over at 0 on the first day of each month.
+monthly_token_budget_error#:#The monthly token budget must be 0 or greater.
+weekly_token_budget_label#:#Additional Weekly Limit per User
+weekly_token_budget_byline#:#Optional. Additionally limits which share of the monthly budget may be spent within one calendar week (Monday to Sunday), so that the monthly budget is not used up in a few days.\nThe weekly limit does not replace the monthly one: a request has to stay within both. It is always derived from the monthly budget and follows it automatically when that is changed.\nExample: 20,000 tokens per month at 30 % gives 6,000 tokens per week. The weekly counter starts over every Monday, the monthly counter keeps running independently.
+weekly_token_budget_percent_label#:#Share of the monthly budget per week (%)
+weekly_token_budget_percent_error#:#The share of the monthly budget per week must be between %s and %s percent.
+global_monthly_token_limit_label#:#Global Monthly Token Limit
+global_monthly_token_limit_error#:#The global monthly token limit must be 0 or greater.
+
+store_section_label#:#Similarity Search - Vector Store
+store_active_label#:#Activate ILIAS Similaritysearch
+store_host_label#:#Host
+chunk_size_label#:#Chunk Size
+overlap_label#:#Overlap
+top_k_label#:#Number of Chunks (Top K)
+max_file_size_mb_label#:#Max. File Size for Content Extraction (MB)
+max_file_size_mb_byline#:#Larger files are indexed with title and description only. 0 = no limit.
+max_content_chars_label#:#Max. Content Size per Object (Characters)
+max_content_chars_byline#:#Maximum amount of text per object. 400,000 characters are roughly 150-200 book pages. 0 = no limit.
+harvested_types_label#:#Indexed Object Types
+harvested_types_byline#:#These object types are indexed. Deselected types are removed from the index on the next run.
+forum_index_posts_label#:#Index Forum Posts
+forum_index_posts_byline#:#Also indexes the text of approved posts. Unticked: forum description and thread titles only. Authors are never indexed.
+max_indexed_per_run_label#:#Max. Indexed per Run
+max_indexed_per_run_info#:#Upper bound for the total number of objects indexed per cron run. Does NOT limit how many objects are held in memory at once - see "Documents per Batch".
+documents_per_batch_label#:#Documents per Batch
+documents_per_batch_info#:#How many objects are accumulated before being handed to the vectorizer/vector store together. Smaller values reduce memory usage per batch but increase the number of requests.
+similarity_search_prompt_label#:#Similarity Search Prompt
+system_prompt_byline#:#The chatbot's role. The suggestion below is tailored to this installation: the similarity search hands the model one JSON object per hit, with title, sub_title, type_name, path, url, sub_url and the text. The prompt tells the model to answer from those, to name the source and give the link - and that it need not check permissions itself, because that has already happened. Adapt the tone and the subject area; keep the rules about sources, links and not inventing anything.
+similarity_search_prompt_byline#:#This is not an instruction to the chatbot but the description of the "similarity search" tool for the model: it decides WHEN the model calls the search. Left empty, the model sees a tool with no description and calls it unreliably. Say what is searched and in which cases it should be.
+system_prompt_default#:#You are the assistant of this ILIAS learning platform and answer questions about its contents.\n\nFor any question about content, use the similarity search before answering, even when you think you know the answer. Answer only from the excerpts you find. If you find nothing suitable, say so plainly and do not guess.\n\nEach hit arrives as a JSON object. Use from it:\n- title and sub_title as the source, written "title > sub_title", sub_title only when present\n- sub_url as the link when present, otherwise url - always give the link, and never invent one\n- path when somebody asks where something can be found\n- type_name to say what kind of object it is\n\nPermissions are already checked: everything you receive, the person asking may read. Do not mention permissions. Do not name authors. Answer in the language of the question, briefly and factually, and summarise rather than quoting long passages.\n\nBesides the similarity search you have tools for the date and time, for the asking user's learning progress, their calendar appointments and their ILIAS mail. Ask for the current date before you talk about \"today\", \"this week\" or deadlines. Use the other three for questions about the user themselves - the similarity search does not know any of it, and you must not guess it. For questions like \"where do I find ...?\" or \"where do I configure ...?\" use the tool for pages and administration pages, and never invent a menu path. For deadlines, submissions and \"which test do I have to sit today?\" use the tool for what is due, and ask for the date first. They only ever answer about the asking user; you cannot look up anybody else's data, so say so plainly when somebody asks.
+similarity_search_prompt_default#:#Searches the contents of this ILIAS platform - courses, groups, wikis, glossaries, learning modules, files, forums, data collections and more - and returns matching excerpts with their title, location and link. Call this tool for every question about content, even when you think you know the answer, and likewise for questions about where something can be found. Search with the terms of the question, not with whole sentences.
+prompt_recommendation_label#:#Recommendation for this installation - to copy from, in case the field was overwritten:
+
+builtin_tools_section_label#:#Built-in tools
+builtin_tools_section_byline#:#These tools are available to every AI plugin automatically. They only return data of the person asking and respect their permissions. For guests the personal tools are always off. Every active tool costs a few tokens per request.
+builtin_tool_datetime_label#:#Date and time
+builtin_tool_datetime_byline#:#Current date and time. Without this tool the AI does not know today's date.
+builtin_tool_datetime_description#:#Returns the current date, time, weekday and calendar week in the user's time zone. Call this before answering anything that depends on "today", "tomorrow", "this week" or on whether a date has passed - you have no clock of your own.
+builtin_tool_learning_progress_label#:#Own learning progress
+builtin_tool_learning_progress_byline#:#The person's own learning progress in courses, learning modules, tests and other objects. Requires learning progress to be enabled in the administration.
+builtin_tool_learning_progress_description#:#Returns the asking user's own learning progress in ILIAS: which courses, learning modules, tests and other objects they have not started, are working on, have completed or have failed, with the percentage, the last change and a link. Call this for questions about what the user has done, finished or still has open. It never returns anyone else's progress.
+builtin_tool_calendar_label#:#Own calendar appointments
+builtin_tool_calendar_byline#:#The person's own appointments, as they appear in their calendar.
+builtin_tool_calendar_description#:#Returns the appointments in the asking user's own ILIAS calendar - personal appointments, course and group appointments, sessions and exercise deadlines - for a period around today, with date, time, location and calendar. Call this for questions about appointments, deadlines or what is coming up. Ask for the current date first if you need to work out the period.
+builtin_tool_mail_label#:#Search own ILIAS mail
+builtin_tool_mail_byline#:#Searches the person's own mailbox. Note: excerpts of the messages found are sent to the AI platform.
+builtin_tool_mail_description#:#Searches the asking user's own ILIAS mailbox for a word or phrase in the subject or the message text and returns the matching mails with sender, date, subject and an excerpt. Call this for questions about what somebody wrote to the user or what the user was told by mail. It never reads anyone else's mailbox.
+
+builtin_tool_due_items_label#:#What is due - deadlines and periods
+builtin_tool_due_items_byline#:#What is due: open tasks, availability periods of objects and test periods.
+builtin_tool_due_items_description#:#Returns everything with a date on it that concerns the asking user, overdue entries included: their open tasks with deadlines (exercise submissions, surveys, own drafts), the availability periods of objects that start or end soon, and the examination periods of tests. Call this for "what do I have to do?", "what is due?", "which test do I have to sit today?" and anything about deadlines. Ask for the current date first if you need to work out a period.
+builtin_tool_pages_label#:#Find pages and administration pages
+builtin_tool_pages_byline#:#Answers "Where do I find …?" with a link from the main menu and - for administrators - from the administration.
+builtin_tool_pages_description#:#Finds a page of this ILIAS installation and returns its link: entries of the user's main menu and - for administrators - the pages of the administration with the topics each one covers. Call this for "where do I find ...?" and "where do I configure ...?". Never invent a menu path; ask here instead. It finds the page a setting lives on, not the individual setting, so name the page in your answer and leave the last step to the reader.
+
+builtin_tool_pages_alias_usrf#:#user administration user management user accounts create user person participants
+builtin_tool_pages_alias_rolf#:#permissions rights role management role template
+builtin_tool_pages_alias_auth#:#login sign in password registration self registration LDAP SSO Shibboleth SAML OAuth
+builtin_tool_pages_alias_adma#:#system settings header title start page default language time zone maintenance mode
+builtin_tool_pages_alias_ps#:#data protection GDPR security password policy session timeout export data
+builtin_tool_pages_alias_serv#:#server information phpinfo PHP memory directories
+builtin_tool_pages_alias_cmps#:#extensions modules components plugin management
+builtin_tool_pages_alias_lngf#:#language administration translations language files language variables
+builtin_tool_pages_alias_fils#:#upload file size upload limit file extensions allowed file types disk space
+builtin_tool_pages_alias_facs#:#file settings download file type inline display
+builtin_tool_pages_alias_mail#:#email SMTP messages mailbox mail delivery sender
+builtin_tool_pages_alias_trac#:#learning progress tracking statistics access figures
+builtin_tool_pages_alias_cron#:#background jobs scheduled tasks automation
+builtin_tool_pages_alias_logs#:#log file error log debug
+builtin_tool_pages_alias_stys#:#skin design appearance colours theme stylesheet layout template
+builtin_tool_pages_alias_seas#:#search index Lucene full text search search engine people search
+builtin_tool_pages_alias_reps#:#repository administration object types trash sorting
+builtin_tool_pages_alias_sysc#:#maintenance system check consistency cleanup
+builtin_tool_pages_alias_recf#:#restore deleted objects trash
+builtin_tool_pages_alias_mme#:#menu navigation menu entries main navigation
+builtin_tool_pages_alias_cals#:#appointment administration calendar settings consultation hours
+builtin_tool_pages_alias_nota#:#notifications push hints
+builtin_tool_pages_alias_hlps#:#help help module online help tooltips
+
+
+usage_tab#:#Token Usage
+token_usage_table_title#:#Token usage per month
+usage_table_header#:#Token Usage per user per model per AiConnect plugin per day
+table_date#:#Date
+table_plugin#:#Plugin
+table_model#:#Model
+table_usage_type#:#Usage Type
+table_user#:#User ID
+table_requests#:#Requests
+table_input_tokens#:#Input Tokens
+table_output_tokens#:#Output Tokens
+table_total_tokens#:#Total Tokens
+
+stats_failed#:#The figures could not be computed. Details are in the ILIAS log.
+stats_title#:#Key figures
+stats_no_data#:#No token usage has been recorded yet.
+stats_no_data_month#:#Nothing has been spent in the running month yet.
+stats_month_title#:#Running month: %s
+stats_llm#:#LLM
+stats_embedding#:#Embedding
+stats_llm_requests#:#LLM requests
+stats_active_users#:#Active users
+stats_per_user#:#LLM tokens per active user (average)
+stats_per_request#:#LLM tokens per request (average)
+stats_vs_previous#:#vs. %s
+stats_tokens#:#%s tokens
+stats_budget_title#:#Budgets
+stats_budget_monthly#:#Monthly budget per user
+stats_budget_weekly#:#Weekly limit per user
+stats_budget_weekly_off#:#not active
+stats_budget_weekly_value#:#%s tokens (%d %% of the monthly budget)
+stats_budget_at_limit#:#Users at their monthly limit
+stats_budget_of_active#:#%s of %s
+stats_budget_near_limit#:#Users above %d %% of the monthly budget
+stats_budget_at_weekly_limit#:#Users at their weekly limit
+stats_budget_blocked#:#At least one user has used up their budget and receives no more answers.
+stats_global_limit#:#Global monthly limit
+stats_history_title#:#Tokens per month (12 months)
+stats_by_plugin_title#:#Running month by plugin
+stats_by_model_title#:#Running month by model
+stats_others#:#%d more
+stats_signals_title#:#Signals from the request log (%d days)
+stats_signals_none#:#No requests in this period.
+stats_signals_requests#:#Logged requests
+stats_signals_truncated#:#Truncated answers
+stats_signals_of_requests#:#%s (%s)
+stats_signals_rounds#:#API rounds per request (average)
+stats_signals_tool_calls#:#Requests with tool calls
+stats_signals_thinking#:#Share of thinking tokens in the output
+stats_signals_thinking_none#:#no model reports thinking tokens
+stats_signals_byline#:#Truncated: the answer reached the maximum length. More than two rounds per request: the AI called tools several times, and every round costs extra tokens.
+
+truncate_index_table#:#Truncate Index Table
+truncate_index_table_confirm#:#Really empty the index table? Every object is re-indexed on the next cron run. This takes time and costs tokens.
+index_table_truncated#:#Index table truncated.
+truncate_usage_table#:#Truncate Usage Table
+truncate_usage_table_confirm#:#Really delete the usage data? All recorded figures are lost, and the budgets start again at 0.
+usage_table_truncated#:#Usage table truncated.
+recreate_collection#:#Recreate Vector Collection
+recreate_collection_confirm#:#Really recreate the vector collection? The whole index is deleted and rebuilt by the cron job. This takes time and costs tokens.
+collection_recreated#:#The vector collection has been recreated. The next cron run re-indexes all content.
+collection_recreate_failed#:#The vector collection could not be recreated: %s
+collection_schema_outdated#:#The vector collection has an outdated format. Please run "Recreate Vector Collection" and then start the cron job "AiConnect - DataHarvester".
+
+profile_usage_tab#:#AI Usage
+profile_usage_title#:#Your AI token consumption
+profile_usage_month_title#:#This month
+profile_usage_week_title#:#This week
+profile_usage_period#:#Period
+profile_usage_used#:#Used
+profile_usage_limit#:#Limit
+profile_usage_remaining#:#Remaining
+profile_usage_tokens#:#tokens
+profile_usage_exhausted_month#:#Your monthly budget is used up. Tokens are available again on the first day of next month.
+profile_usage_exhausted_week#:#Your weekly budget is used up. Tokens are available again on Monday; your monthly budget is unaffected.
+profile_usage_byline#:#One token is roughly three to four characters. What is counted is what the AI reads and writes - your question, the context handed to it and the answer together.\nThe figures are updated after every request; a question asked moments ago may still be missing.
+
+platform_tab#:#Platform and model
+index_tab#:#Search and index
+tools_tab#:#Tools
+mcp_tab#:#MCP
+
+
+mcp_servers_title#:#Configured MCP servers
+mcp_no_servers#:#No MCP server set up yet. Use "Add server" to create one.
+mcp_add_server#:#Add server
+mcp_edit_server#:#Edit
+mcp_edit_server_of#:#Edit server "%s"
+mcp_delete_server#:#Delete server
+mcp_delete_server_confirm#:#Really delete the MCP server "%s"? To switch it off temporarily, untick "Active".
+mcp_server_deleted#:#The MCP server "%s" has been deleted.
+mcp_server_not_found#:#This MCP server no longer exists.
+mcp_refresh_catalogue#:#Refresh catalogue
+mcp_refresh_all#:#Refresh all catalogues
+mcp_show_tools#:#Show tools
+mcp_refresh_done#:#%d tool(s) taken over from "%s".
+mcp_refresh_failed#:#The server "%s" could not be read: %s
+mcp_refresh_all_done#:#%d server(s) read successfully.
+mcp_refresh_all_failed#:#%d server(s) read successfully; unreachable were: %s
+mcp_back_to_list#:#Back to the overview
+
+mcp_title_label#:#Name
+mcp_title_byline#:#For this overview only. The AI never sees it.
+mcp_prefix_label#:#Name prefix
+mcp_prefix_byline#:#Put in front of every tool name of this server. Leave empty to derive it from the title. Allowed: lower-case letters, digits, underscore.
+mcp_endpoint_label#:#Endpoint
+mcp_endpoint_byline#:#The MCP server's address, starting with http:// or https://.
+mcp_endpoint_invalid#:#The endpoint has to start with http:// or https://.
+mcp_token_label#:#Access token
+mcp_token_byline#:#Sent as a bearer token. Leave empty if the server requires no login.
+mcp_server_active_label#:#Active
+mcp_server_active_byline#:#Only active servers offer their tools to the AI.
+mcp_hint_label#:#Additional hint for the AI
+mcp_hint_byline#:#Put in front of every tool description of this server. Describe when the AI should use the tools, for example: "Only use for questions about the course catalogue."
+mcp_prefix_taken#:#The prefix "%s" is already used by another server.
+
+mcp_state_label#:#State
+mcp_state_active#:#active
+mcp_state_inactive#:#inactive
+mcp_tool_count_label#:#Tools in the catalogue
+mcp_checked_at_label#:#Last checked
+mcp_never_checked#:#never
+mcp_last_error_label#:#Last error
+mcp_active_without_catalogue#:#This server is active but offers no tools yet. Please run "Refresh catalogue".
+mcp_no_tools_cached#:#No tools downloaded yet. Please run "Refresh catalogue".
+mcp_tools_of#:#Tools of "%s"
+mcp_remote_name_label#:#Name on the server
+mcp_description_label#:#Description the AI reads
+mcp_schema_label#:#Arguments (JSON schema)
+
+mcp_general_section_label#:#General
+mcp_timeout_label#:#Timeout (seconds)
+mcp_timeout_byline#:#Maximum waiting time per tool call in seconds, for all MCP servers. An answer can be delayed by this much in the worst case. Default: 15.
+mcp_timeout_invalid#:#The timeout has to be between 1 and 300 seconds.
+mcp_roles_label#:#Permitted roles
+mcp_roles_byline#:#Only users with one of these global roles can use this server's tools. No selection means: everybody. Note: the server knows nothing of ILIAS permissions - whatever it returns, the person asking sees.
+mcp_roles_everyone#:#everyone
+
+secrets_section_label#:#Platform and API keys
+secrets_byline#:#For security reasons the address and the API keys are not stored in the database but in the file above. They can only be changed on the server; changes take effect immediately.
+secrets_file_label#:#File
+secrets_status_label#:#Status
+secrets_status_read#:#read (permissions %s)
+secrets_status_absent#:#not present
+secrets_status_unreadable#:#not readable - please check the file permissions
+secrets_status_unparsable#:#not a valid .env file - please check the syntax (NAME="value", one entry per line)
+secrets_status_no_data_dir#:#The client's data directory is not known at this point.
+secrets_value_set#:#set
+secrets_value_missing#:#missing
+secrets_template_label#:#Create the file with this content:
+secrets_template_hint#:#Then restrict the permissions: chmod 600 <file>
+secrets_recheck#:#Check again
+secrets_platform_missing#:#The AI platform's API key is missing. Until it is added, the plugin is inactive.
+secrets_store_missing#:#The Qdrant API key is missing, so search and indexing are switched off.
+secrets_store_key_required#:#The similarity search is switched on, but the Qdrant API key (%s) is missing - see the "Platform and model" tab.
+secrets_world_readable#:#The file is readable by every user on the server (permissions %s). Recommended: chmod 600.
+secrets_legacy_info#:#The database still holds API keys from an older version. Add them to the file, then remove them with "Delete the keys from the database". They are in the settings table, module ilAiConnectPlugin.
+secrets_legacy_delete#:#Delete the keys from the database
+secrets_legacy_delete_confirm#:#The keys will be deleted from the database. Are both already in the file?
+secrets_legacy_deleted#:#The keys have been removed from the database.
+secrets_platform_url_missing#:#The AI platform's address (%s) is missing. Until it is added, the plugin is inactive.
+secrets_platform_url_invalid#:#%s is not a valid address. Expected is, for example, https://platform.example.org.
+secrets_platform_api_unknown#:#%1$s = "%2$s" is not known. Allowed: %3$s.
+secrets_value_default#:#not set (default: %s)
+secrets_template_reference#:#A template with explanations ships with the plugin: docs/env.example.
+model_catalog_label#:#Model catalogue
+model_catalog_never#:#The model catalogue has not been downloaded yet.
+model_catalog_status#:#%1$d models, %2$d of them language and %3$d embedding models. As of: %4$s
+model_catalog_error#:#Last download failed: %s
+model_catalog_byline#:#The models your AI platform offers. The list is only updated by "Download model catalogue".
+model_catalog_refresh#:#Download model catalogue
+model_catalog_refreshed#:#The model catalogue was downloaded: %d models.
+model_catalog_refresh_failed#:#The model catalogue could not be downloaded. The previous catalogue is kept.
+model_catalog_stale#:#The AI platform's address has changed. Please download the model catalogue again and check the model selection. If the embedding model changes, the index has to be rebuilt.
+model_input_manual_byline#:#The model id as given in the AI platform's documentation.
+model_option_unlisted#:#%s (not in the model catalogue)
+image_tab#:#Image generation
+image_no_models#:#Your AI platform offers no image models.
+image_section_label#:#Image generation
+image_section_byline#:#Other plugins can generate pictures from a text description through AiConnect. Pictures are billed per picture and do not count against the token budget.
+image_generation_active_label#:#Enable image generation
+image_generation_active_byline#:#Unticked, nobody can generate pictures.
+image_model_label#:#Image model
+image_model_byline#:#The model all plugins generate their pictures with.
+image_generation_roles_label#:#Allowed roles
+image_generation_roles_byline#:#Only users with one of these global roles may generate pictures. No selection means: nobody. The anonymous account is always excluded.
+image_monthly_limit_label#:#Pictures per user per month
+image_monthly_limit_byline#:#How many pictures one person may generate in a calendar month. A request for more pictures than are left is refused whole. 0 means none.
+image_limit_error#:#The limit must be 0 or greater.
+image_global_monthly_limit_label#:#Total limit for all users per month
+image_global_monthly_limit_byline#:#A ceiling for the whole installation per calendar month, on top of the per-user limit. It puts an upper bound on the monthly bill for pictures.
+image_ai_label#:#Generated with AI (%s)
+table_images#:#Pictures
+stats_image_title#:#Pictures
+stats_images#:#Pictures generated
+stats_images_value#:#%s pictures
+stats_image_requests#:#Requests
+stats_image_users#:#Users who generated pictures
+stats_image_limit#:#Limit per user per month
+stats_image_at_limit#:#Users at their picture limit
+stats_image_tokens#:#Tokens reported by the platform
+stats_image_global_limit#:#Total limit for pictures
+profile_usage_images_title#:#Pictures this month
+profile_usage_images#:#pictures

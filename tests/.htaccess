@@ -1,0 +1,14 @@
+# Nothing in here is meant to be reached over HTTP.
+#
+# The plugin sits under the ILIAS document root, so every .php file below it is servable by
+# default. The scripts in tests/Manual authenticate as root; tests/Unit is PHPUnit code. Each
+# script also refuses a non-CLI invocation itself (PHP_SAPI check at the top) - this file is the
+# second lock, not the only one, because it does nothing on nginx and nothing if AllowOverride is
+# off.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
