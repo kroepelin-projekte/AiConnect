@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 3.0.1
+- **Security fix** in the parsing of Word documents and page content during indexing. Reported
+  privately; thanks to the reporters. All installations should update.
+- **After updating:** run *Update* for the plugin. The next harvester run re-reads every object
+  once. As a precaution, we recommend rotating the API keys in the `.env` file.
 - Fixed: **`stream()` booked no tokens and checked no budget.** A streamed answer reports its usage
   only in its last chunk; it is now recorded once the stream has been read to the end, per round
   of a tool-calling loop, and the monthly, weekly and global limits are checked before the request

@@ -209,6 +209,85 @@ final class DocxTextExtractorTest extends TestCase
         $this->assertNull($this->extractor->extract($path));
     }
 
+    // --- uploaded files are hostile: no entity may reach outside the document ----------------
+
+    public function testAnExternalEntityDoesNotReadAFileFromTheServer(): void
+    {
+        // The reported attack: an uploaded docx whose body names a server file as an external
+        // entity. The cron job used to substitute it and index the file - the .env with the API
+        // keys was the obvious target.
+        $marker = $this->tempPath();
+        file_put_contents($marker, 'AICONNECT-XXE-MARKER');
+
+        $result = $this->extractor->extract($this->rawDocx(
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            . '<!DOCTYPE w:document [<!ENTITY x SYSTEM "file://' . $marker . '">]>'
+            . $this->documentWith('<w:p><w:r><w:t>&x;</w:t></w:r></w:p>'),
+        ));
+
+        $this->assertNull($result);
+    }
+
+    public function testADocumentWithAnInternalDtdIsRefused(): void
+    {
+        // Word never writes a DOCTYPE, so one is refused before anything is read - an internal
+        // entity included, which is the shape of the exponential "billion laughs" expansion.
+        $result = $this->extractor->extract($this->rawDocx(
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            . '<!DOCTYPE w:document [<!ENTITY x "eingeschleust">]>'
+            . $this->documentWith('<w:p><w:r><w:t>&x;</w:t></w:r></w:p>'),
+        ));
+
+        $this->assertNull($result);
+    }
+
+    public function testADoctypeHiddenInUtf16IsRefusedToo(): void
+    {
+        // A byte search for "<!DOCTYPE" would miss this; the check on the parsed tree does not.
+        $marker = $this->tempPath();
+        file_put_contents($marker, 'AICONNECT-XXE-MARKER');
+
+        $xml = '<?xml version="1.0" encoding="UTF-16"?>'
+            . '<!DOCTYPE w:document [<!ENTITY x SYSTEM "file://' . $marker . '">]>'
+            . $this->documentWith('<w:p><w:r><w:t>&x;</w:t></w:r></w:p>');
+
+        $result = $this->extractor->extract(
+            $this->rawDocx("\xFF\xFE" . mb_convert_encoding($xml, 'UTF-16LE', 'UTF-8')),
+        );
+
+        $this->assertNull($result);
+    }
+
+    public function testPredefinedEntitiesStillWork(): void
+    {
+        $this->assertSame(
+            'Bier & Brezn <3',
+            $this->extractor->extract($this->docx('<w:p><w:r><w:t>Bier &amp; Brezn &lt;3</w:t></w:r></w:p>')),
+        );
+    }
+
+    private function documentWith(string $body): string
+    {
+        return '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            . '<w:body>' . $body . '</w:body></w:document>';
+    }
+
+    /**
+     * A .docx whose word/document.xml is exactly $xml, prolog and all.
+     */
+    private function rawDocx(string $xml): string
+    {
+        $path = $this->tempPath();
+
+        $archive = new ZipArchive();
+        $archive->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+        $archive->addFromString('[Content_Types].xml', '<Types/>');
+        $archive->addFromString('word/document.xml', $xml);
+        $archive->close();
+
+        return $path;
+    }
+
     private function paragraph(string $text, ?string $style = null): string
     {
         $properties = $style === null ? '' : '<w:pPr><w:pStyle w:val="' . $style . '"/></w:pPr>';

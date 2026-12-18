@@ -65,13 +65,24 @@ final class DocxTextExtractor
         $document = new DOMDocument();
 
         $previous = libxml_use_internal_errors(true);
-        // LIBXML_NONET so no schema reference can make this open a socket; LIBXML_NOENT because the
-        // file comes from an upload and entity expansion is not something to hand a stranger.
-        $loaded = $document->loadXML($xml, LIBXML_NONET | LIBXML_NOENT);
+        // The file comes from an upload, so the parser gets no flag that makes it fetch or expand
+        // anything. LIBXML_NONET forbids network access. LIBXML_NOENT must never be added: despite
+        // its name it *enables* entity substitution, external entities included, and with it a
+        // `<!ENTITY x SYSTEM "file:///...">` in an uploaded document put any file the cron user
+        // can read - the plugin's own .env among them - into the index as the document's text.
+        $loaded = $document->loadXML($xml, LIBXML_NONET);
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
 
         if ($loaded === false) {
+            return null;
+        }
+
+        // Word never writes a DOCTYPE, so a document that has one was made by hand, and the only
+        // thing a DTD could add here is entity declarations. Refused outright, as a second line
+        // behind the missing flag. Checked on the parsed tree rather than by searching the string,
+        // which a UTF-16 encoded body would slip past.
+        if ($document->doctype !== null) {
             return null;
         }
 

@@ -130,17 +130,26 @@ final class PageXmlTextExtractor
      * page editor let through is enough. Without the internal error handling, libxml writes to
      * PHP's error stream and `loadXML()` still returns false, which the code that preceded this
      * then called a method on.
+     *
+     * No LIBXML_NOENT, ever: despite its name it *enables* entity substitution, external entities
+     * included, and a `<!ENTITY x SYSTEM "file:///...">` would then put any file the cron user can
+     * read into the index. ILIAS stores page XML without a DOCTYPE, so a page that carries one is
+     * refused like unparsable XML - the predefined entities (`&amp;` and friends) need no DTD.
      */
     private function load(string $xml): ?DOMDocument
     {
         $document = new DOMDocument();
 
         $previous = libxml_use_internal_errors(true);
-        $loaded = $document->loadXML($xml, LIBXML_NONET | LIBXML_NOENT);
+        $loaded = $document->loadXML($xml, LIBXML_NONET);
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
 
-        return $loaded && $document->documentElement !== null ? $document : null;
+        if (!$loaded || $document->documentElement === null || $document->doctype !== null) {
+            return null;
+        }
+
+        return $document;
     }
 
     /**

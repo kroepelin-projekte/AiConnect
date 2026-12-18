@@ -147,6 +147,33 @@ final class PageXmlTextExtractorTest extends TestCase
         self::assertNull($this->extractor->extract('<PageObject><Paragraph>offen</PageObject>'));
     }
 
+    public function testAnExternalEntityDoesNotReadAFileFromTheServer(): void
+    {
+        $marker = tempnam(sys_get_temp_dir(), 'aiconnect-page-');
+        file_put_contents($marker, 'AICONNECT-XXE-MARKER');
+
+        try {
+            $result = $this->extractor->extract(
+                '<!DOCTYPE PageObject [<!ENTITY x SYSTEM "file://' . $marker . '">]>'
+                . $this->page('<Paragraph>&x;</Paragraph>'),
+            );
+        } finally {
+            @unlink($marker);
+        }
+
+        self::assertNull($result);
+    }
+
+    public function testAPageWithAnInternalDtdIsRefused(): void
+    {
+        // ILIAS stores page XML without a DOCTYPE; one in page_object.content was put there by
+        // something other than the page editor.
+        self::assertNull($this->extractor->extract(
+            '<!DOCTYPE PageObject [<!ENTITY x "eingeschleust">]>'
+            . $this->page('<Paragraph>&x;</Paragraph>'),
+        ));
+    }
+
     public function testEmptyParagraphsAreSkipped(): void
     {
         $xml = $this->page('<Paragraph></Paragraph><Paragraph>  </Paragraph><Paragraph>da</Paragraph>');

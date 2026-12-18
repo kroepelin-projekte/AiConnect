@@ -171,8 +171,12 @@ abstract class AbstractContentProvider implements ObjectContentProviderInterface
      *   thread and a record are documents of their own. Without this bump an installation would
      *   keep its single documents until somebody edited each object, because splitting changes
      *   what the provider returns and nothing in the database
+     * - `content-v6`: Word and page XML are parsed without entity substitution, and a document
+     *   with a DOCTYPE is refused. Before, a crafted `.docx` could put any file the cron user can
+     *   read into the index. The bump makes every object re-read once so that text indexed that way
+     *   is replaced; only the parts whose text changes are embedded again
      */
-    protected const string CONTENT_VERSION = 'content-v5';
+    protected const string CONTENT_VERSION = 'content-v6';
 
     /**
      * The COPage parent types whose pages this provider indexes.
